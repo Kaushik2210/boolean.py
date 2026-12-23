@@ -536,6 +536,22 @@ class NOTTestCase(unittest.TestCase):
         assert (algebra.NOT(algebra.TRUE)).simplify() == algebra.FALSE
         assert (algebra.NOT(algebra.FALSE)).simplify() == algebra.TRUE
 
+    def test_simplify_reduces_a_not_whose_argument_simplifies_to_a_constant(self):
+        algebra = BooleanAlgebra()
+        a = algebra.Symbol("a")
+        TRUE, FALSE = algebra.TRUE, algebra.FALSE
+        assert algebra.NOT(algebra.AND(FALSE, a)).simplify() == TRUE
+        assert algebra.NOT(algebra.OR(TRUE, a)).simplify() == FALSE
+        assert algebra.NOT(algebra.AND(a, algebra.NOT(a))).simplify() == TRUE
+        assert algebra.NOT(algebra.OR(a, algebra.NOT(a))).simplify() == FALSE
+
+    def test_simplify_cancels_a_not_whose_argument_simplifies_to_a_not(self):
+        algebra = BooleanAlgebra()
+        a = algebra.Symbol("a")
+        not_a = algebra.NOT(a)
+        assert algebra.NOT(algebra.AND(not_a, not_a)).simplify() == a
+        assert algebra.NOT(algebra.OR(not_a, not_a)).simplify() == a
+
     def test_isliteral(self):
         algebra = BooleanAlgebra()
         s = algebra.Symbol(1)

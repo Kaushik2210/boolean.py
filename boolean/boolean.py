@@ -1176,13 +1176,19 @@ class NOT(Function):
         if not isinstance(expr, self.__class__):
             return expr.simplify()
 
-        if expr.args[0] in (
+        # simplify the argument first: it may reduce to a constant or to a NOT
+        arg = expr.args[0].simplify()
+        if arg in (
             self.TRUE,
             self.FALSE,
         ):
-            return expr.args[0].dual
+            return arg.dual
 
-        expr = self.__class__(expr.args[0].simplify())
+        if isinstance(arg, self.__class__):
+            # a double negation: the argument of a simplified NOT is canonical
+            return arg.args[0]
+
+        expr = self.__class__(arg)
         expr.iscanonical = True
         return expr
 
